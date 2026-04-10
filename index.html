@@ -4,7 +4,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulador Pro de Búsquedas</title>
-    <link rel="stylesheet" href="algoritmos.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-main: #0d1b2a;
+            --bg-panel: #1b263b;
+            --text-main: #e0e1dd;
+            --border: #415a77;
+            --primary: #3a86ff;
+            --block-normal: #415a77;
+            --block-compare: #ffb703;
+            --block-found: #2a9d8f;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); display: flex; justify-content: center; padding: 30px; }
+        .app-container { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 20px; }
+        .panel { background-color: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 25px; box-shadow: 0 8px 16px rgba(0,0,0,0.4); width: 100%; }
+        
+        h2, h3 { margin-bottom: 15px; color: #fff; font-weight: 500; }
+        #estadoAccion { color: var(--block-compare); text-align: center; font-size: 1.1em; height: 30px; margin-bottom: 10px;}
+
+        /* Controles */
+        .inputs-group { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;}
+        .input-field { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px;}
+        input, select { padding: 12px; border-radius: 6px; border: 1px solid var(--border); background-color: var(--bg-main); color: #fff; font-size: 16px; outline: none; }
+        
+        .botones-group { display: flex; gap: 15px; justify-content: center; }
+        button { padding: 12px 24px; border-radius: 6px; cursor: pointer; border: none; font-weight: bold; transition: 0.2s; font-size: 16px;}
+        .btn-primario { background-color: var(--primary); color: white; }
+        .btn-primario:hover { background-color: #256ce1; }
+        .btn-secundario { background-color: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-secundario:hover { background-color: var(--border); }
+
+        /* Arreglo Visual Ajustable */
+        .arreglo-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 80px; }
+        .bloque { flex: 1 1 auto; min-width: 35px; max-width: 60px; height: 60px; background-color: var(--block-normal); display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 6px; font-weight: bold; font-size: clamp(12px, 2vw, 18px); color: white; transition: all 0.3s ease; border: 2px solid transparent;}
+        .bloque .indice { font-size: 10px; color: #a1b0c0; margin-top: -3px;}
+
+        /* Estados */
+        .comparando { background-color: var(--block-compare) !important; color: #000; transform: translateY(-5px); border: 2px solid #fff;}
+        .encontrado { background-color: var(--block-found) !important; transform: scale(1.1); box-shadow: 0 0 15px var(--block-found);}
+        .descartado { opacity: 0.2; transform: scale(0.95); }
+
+        /* Dashboard y Gráfico */
+        .metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;}
+        .metrica { background-color: var(--bg-main); padding: 15px; border-radius: 6px; border: 1px solid var(--border); text-align: center;}
+        .metrica .label { color: #a1b0c0; font-size: 14px; display: block; margin-bottom: 5px; }
+        .metrica span:not(.label) { font-size: 18px; font-weight: bold; color: #fff; }
+        
+        .grafico-container { background-color: var(--bg-main); padding: 15px; border-radius: 6px; border: 1px solid var(--border); }
+    </style>
 </head>
 <body>
     <div class="app-container">
@@ -12,42 +62,272 @@
             <h2>Configuración de Búsqueda</h2>
             <div class="inputs-group">
                 <div class="input-field">
-                    <label>Calificación Objetivo:</label>
+                    <label>Cantidad de Datos (N):</label>
+                    <input type="number" id="cantidadDatos" value="20" min="5" max="100">
+                </div>
+                <div class="input-field">
+                    <label>Calificación a Buscar:</label>
                     <input type="number" id="valorObjetivo" value="70">
                 </div>
                 <div class="input-field">
-                    <label>Tipo de Búsqueda:</label>
+                    <label>Tipo de Algoritmo:</label>
                     <select id="tipoAlgoritmo">
                         <option value="lineal">Búsqueda Lineal</option>
                         <option value="binaria" selected>Búsqueda Binaria</option>
                         <option value="exponencial">Búsqueda Exponencial</option>
-                        <option value="interpolacion">Búsqueda por Interpolación</option>
+                        <option value="interpolacion">B. Interpolación</option>
                     </select>
                 </div>
             </div>
             <div class="botones-group">
-                <button id="btnGenerar" class="btn-secundario">Datos Aleatorios</button>
+                <button id="btnGenerar" class="btn-secundario">Generar Nuevo Arreglo</button>
                 <button id="btnBuscar" class="btn-primario">Iniciar Simulación</button>
             </div>
         </div>
 
         <div class="panel visualizacion">
             <h3 id="estadoAccion">Sistema listo.</h3>
-            <div id="contenedorArreglo" class="arreglo-container">
-                </div>
+            <div id="contenedorArreglo" class="arreglo-container"></div>
         </div>
 
         <div class="panel resultados">
-            <h3>Dashboard de Resultados</h3>
+            <h3>Dashboard y Rendimiento</h3>
             <div class="metricas">
                 <div class="metrica"><span class="label">Estado:</span> <span id="resEstado">-</span></div>
                 <div class="metrica"><span class="label">Índice:</span> <span id="resIndice">-</span></div>
                 <div class="metrica"><span class="label">Comparaciones:</span> <span id="resComp">-</span></div>
-                <div class="metrica"><span class="label">Algoritmo:</span> <span id="resAlgo">-</span></div>
+            </div>
+            
+            <div class="grafico-container">
+                <canvas id="graficoScatter" height="100"></canvas>
             </div>
         </div>
     </div>
 
-    <script src="algoritmos.js"></script>
+    <script>
+        const contenedor = document.getElementById('contenedorArreglo');
+        const estadoTexto = document.getElementById('estadoAccion');
+        let arreglo = [];
+        let comparaciones = 0;
+        const VELOCIDAD = 400; // Un poco más rápido para pruebas largas
+
+        // CONFIGURACIÓN DEL GRÁFICO SCATTER
+        const ctx = document.getElementById('graficoScatter').getContext('2d');
+        const dataScatter = {
+            datasets: [
+                { label: 'Lineal', data: [], backgroundColor: '#ff6384', pointRadius: 6 },
+                { label: 'Binaria', data: [], backgroundColor: '#36a2eb', pointRadius: 6 },
+                { label: 'Exponencial', data: [], backgroundColor: '#ffce56', pointRadius: 6 },
+                { label: 'Interpolación', data: [], backgroundColor: '#4bc0c0', pointRadius: 6 }
+            ]
+        };
+
+        const miGrafico = new Chart(ctx, {
+            type: 'scatter',
+            data: dataScatter,
+            options: {
+                responsive: true,
+                scales: {
+                    x: { title: { display: true, text: 'Cantidad de Datos (N)', color: '#a1b0c0' }, ticks: { color: '#e0e1dd' }, grid: { color: '#415a77' } },
+                    y: { title: { display: true, text: 'Nº Comparaciones (Tiempo)', color: '#a1b0c0' }, beginAtZero: true, ticks: { color: '#e0e1dd' }, grid: { color: '#415a77' } }
+                },
+                plugins: { legend: { labels: { color: '#e0e1dd' } } }
+            }
+        });
+
+        function registrarEnGrafico(algoId, nDatos, comps) {
+            // Buscamos a qué dataset pertenece el algoritmo
+            let datasetIndex = 0;
+            if (algoId === 'binaria') datasetIndex = 1;
+            if (algoId === 'exponencial') datasetIndex = 2;
+            if (algoId === 'interpolacion') datasetIndex = 3;
+
+            // Añadimos el punto {x, y} al gráfico
+            miGrafico.data.datasets[datasetIndex].data.push({ x: nDatos, y: comps });
+            miGrafico.update();
+        }
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        function generarDatos() {
+            const cantidad = parseInt(document.getElementById('cantidadDatos').value) || 20;
+            arreglo = Array.from({length: cantidad}, () => Math.floor(Math.random() * 999) + 1).sort((a,b) => a-b);
+            
+            // Aseguramos que el objetivo exista a veces para pruebas
+            document.getElementById('valorObjetivo').value = arreglo[Math.floor(Math.random() * arreglo.length)];
+            
+            contenedor.innerHTML = '';
+            arreglo.forEach((val, i) => {
+                const div = document.createElement('div');
+                div.className = 'bloque';
+                div.id = `bloque-${i}`;
+                div.innerHTML = `<span>${val}</span><span class="indice">[${i}]</span>`;
+                contenedor.appendChild(div);
+            });
+            resetEstilos();
+            estadoTexto.innerText = `Se generaron ${cantidad} datos nuevos.`;
+        }
+
+        function resetEstilos() {
+            comparaciones = 0;
+            document.getElementById('resEstado').innerText = '-';
+            document.getElementById('resIndice').innerText = '-';
+            document.getElementById('resComp').innerText = '-';
+            document.querySelectorAll('.bloque').forEach(b => b.className = 'bloque');
+        }
+
+        function marcarDescartados(inicio, fin) {
+            for (let i = inicio; i <= fin; i++) {
+                const b = document.getElementById(`bloque-${i}`);
+                if(b) b.classList.add('descartado');
+            }
+        }
+
+        function actualizarDashboard(estado, indice, comp) {
+            document.getElementById('resEstado').innerText = estado;
+            document.getElementById('resIndice').innerText = indice;
+            document.getElementById('resComp').innerText = comp;
+        }
+
+        // --- ALGORITMOS ---
+        async function lineal(obj) {
+            for (let i = 0; i < arreglo.length; i++) {
+                comparaciones++;
+                const b = document.getElementById(`bloque-${i}`);
+                b.classList.add('comparando');
+                estadoTexto.innerText = `Comparando índice ${i}...`;
+                await sleep(VELOCIDAD);
+                
+                if (arreglo[i] === obj) {
+                    b.classList.replace('comparando', 'encontrado');
+                    actualizarDashboard('Encontrado', i, comparaciones);
+                    return;
+                }
+                b.classList.remove('comparando');
+                b.classList.add('descartado');
+            }
+            actualizarDashboard('No Encontrado', 'N/A', comparaciones);
+        }
+
+        async function binaria(obj, start = 0, end = arreglo.length - 1) {
+            let l = start, r = end;
+            marcarDescartados(0, l - 1);
+            marcarDescartados(r + 1, arreglo.length - 1);
+
+            while (l <= r) {
+                let mid = Math.floor(l + (r - l) / 2);
+                comparaciones++;
+                const bMid = document.getElementById(`bloque-${mid}`);
+                
+                bMid.classList.remove('descartado');
+                bMid.classList.add('comparando');
+                estadoTexto.innerText = `Analizando mitad: índice ${mid}`;
+                await sleep(VELOCIDAD);
+
+                if (arreglo[mid] === obj) {
+                    bMid.classList.replace('comparando', 'encontrado');
+                    actualizarDashboard('Encontrado', mid, comparaciones);
+                    return;
+                }
+
+                bMid.classList.remove('comparando');
+                bMid.classList.add('descartado');
+
+                if (arreglo[mid] < obj) {
+                    marcarDescartados(l, mid);
+                    l = mid + 1;
+                } else {
+                    marcarDescartados(mid, r);
+                    r = mid - 1;
+                }
+            }
+            actualizarDashboard('No Encontrado', 'N/A', comparaciones);
+        }
+
+        async function exponencial(obj) {
+            if (arreglo[0] === obj) {
+                comparaciones++;
+                document.getElementById(`bloque-0`).classList.add('encontrado');
+                actualizarDashboard('Encontrado', 0, comparaciones);
+                return;
+            }
+            let i = 1;
+            while (i < arreglo.length && arreglo[i] <= obj) {
+                comparaciones++;
+                const b = document.getElementById(`bloque-${i}`);
+                b.classList.remove('descartado');
+                b.classList.add('comparando');
+                estadoTexto.innerText = `Salto Exponencial: índice ${i}`;
+                await sleep(VELOCIDAD);
+                b.classList.remove('comparando');
+                i = i * 2;
+            }
+            let rangoFin = Math.min(i, arreglo.length - 1);
+            let rangoInicio = Math.floor(i / 2);
+            await binaria(obj, rangoInicio, rangoFin);
+        }
+
+        async function interpolacion(obj) {
+            let low = 0, high = arreglo.length - 1;
+            while (low <= high && obj >= arreglo[low] && obj <= arreglo[high]) {
+                if (low === high) {
+                    comparaciones++;
+                    if (arreglo[low] === obj) {
+                        document.getElementById(`bloque-${low}`).classList.add('encontrado');
+                        actualizarDashboard('Encontrado', low, comparaciones);
+                    }
+                    return;
+                }
+                let pos = low + Math.floor(((high - low) / (arreglo[high] - arreglo[low])) * (obj - arreglo[low]));
+                comparaciones++;
+                const bPos = document.getElementById(`bloque-${pos}`);
+                bPos.classList.remove('descartado');
+                bPos.classList.add('comparando');
+                estadoTexto.innerText = `Sondeando índice estimado: ${pos}`;
+                await sleep(VELOCIDAD);
+
+                if (arreglo[pos] === obj) {
+                    bPos.classList.replace('comparando', 'encontrado');
+                    actualizarDashboard('Encontrado', pos, comparaciones);
+                    return;
+                }
+                bPos.classList.remove('comparando');
+                bPos.classList.add('descartado');
+
+                if (arreglo[pos] < obj) low = pos + 1;
+                else high = pos - 1;
+            }
+            actualizarDashboard('No Encontrado', 'N/A', comparaciones);
+        }
+
+        document.getElementById('btnGenerar').addEventListener('click', generarDatos);
+
+        document.getElementById('btnBuscar').addEventListener('click', async () => {
+            const obj = parseInt(document.getElementById('valorObjetivo').value);
+            const tipo = document.getElementById('tipoAlgoritmo').value;
+            const nDatos = arreglo.length;
+            
+            if(isNaN(obj)) return alert("Ingresa un número válido.");
+            
+            document.getElementById('btnBuscar').disabled = true;
+            document.getElementById('btnGenerar').disabled = true;
+            resetEstilos();
+            
+            if(tipo === 'lineal') await lineal(obj);
+            else if(tipo === 'binaria') await binaria(obj);
+            else if(tipo === 'exponencial') await exponencial(obj);
+            else if(tipo === 'interpolacion') await interpolacion(obj);
+            
+            // REGISTRAR EN EL GRÁFICO AL TERMINAR
+            registrarEnGrafico(tipo, nDatos, comparaciones);
+            
+            document.getElementById('btnBuscar').disabled = false;
+            document.getElementById('btnGenerar').disabled = false;
+            estadoTexto.innerText += " (Simulación finalizada)";
+        });
+
+        // Iniciar
+        generarDatos();
+    </script>
 </body>
 </html>

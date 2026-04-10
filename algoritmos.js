@@ -164,7 +164,7 @@ async function interpolacion(obj) {
     actualizarDashboard('No Encontrado', 'N/A', comparaciones, 'Interpolación');
 }
 document.getElementById('btnGenerar').addEventListener('click', () => {
-    arreglo = Array.from({length: 15}, () => Math.floor(Math.random() * 200) + 1).sort((a,b) => a-b);
+    arreglo = Array.from({length: 50}, () => Math.floor(Math.random() * 200) + 1).sort((a,b) => a-b);
     renderizarArreglo();
     resetEstilos();
     estadoTexto.innerText = "Nuevos datos generados.";
@@ -183,7 +183,53 @@ document.getElementById('btnBuscar').addEventListener('click', async () => {
     else if(tipo === 'binaria') await binaria(obj);
     else if(tipo === 'exponencial') await exponencial(obj);
     else if(tipo === 'interpolacion') await interpolacion(obj);
-    
+    agregarAlGrafico(tipo.toUpperCase(), comparaciones);
     document.getElementById('btnBuscar').disabled = false;
 });
 renderizarArreglo();
+let miGrafico = null;
+let historialNombres = [];
+let historialComparaciones = [];
+
+function agregarAlGrafico(nombreAlgoritmo, numComparaciones) {
+    historialNombres.push(nombreAlgoritmo);
+    historialComparaciones.push(numComparaciones);
+
+    const ctx = document.getElementById('graficoComparativo').getContext('2d');
+
+    if (miGrafico != null) {
+        miGrafico.destroy();
+    }
+
+    miGrafico = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: historialNombres,
+            datasets: [{
+                label: 'Número de Comparaciones',
+                data: historialComparaciones,
+                backgroundColor: '#3a86ff',
+                borderColor: '#e0e1dd',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#e0e1dd' },
+                    grid: { color: '#415a77' }
+                },
+                x: {
+                    ticks: { color: '#e0e1dd' },
+                    grid: { display: false }
+                }
+            },
+            plugins: {
+                legend: { labels: { color: '#e0e1dd' } }
+            }
+        }
+    });
+}
