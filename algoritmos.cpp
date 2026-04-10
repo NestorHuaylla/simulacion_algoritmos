@@ -1,7 +1,6 @@
 #include <iostream>
 #include <algorithm>
 
-// 1. Lineal: O(n)
 int busquedaLineal(int arr[], int n, int x) {
     for (int i = 0; i < n; i++) {
         if (arr[i] == x) return i;
@@ -9,7 +8,6 @@ int busquedaLineal(int arr[], int n, int x) {
     return -1;
 }
 
-// Helper para Binaria y Exponencial
 int busquedaBinariaRange(int arr[], int l, int r, int x) {
     while (l <= r) {
         int m = l + (r - l) / 2;
@@ -20,12 +18,10 @@ int busquedaBinariaRange(int arr[], int l, int r, int x) {
     return -1;
 }
 
-// 2. Binaria: O(log n)
 int busquedaBinaria(int arr[], int n, int x) {
     return busquedaBinariaRange(arr, 0, n - 1, x);
 }
 
-// 3. Exponencial: O(log n)
 int busquedaExponencial(int arr[], int n, int x) {
     if (arr[0] == x) return 0;
     int i = 1;
@@ -33,7 +29,6 @@ int busquedaExponencial(int arr[], int n, int x) {
     return busquedaBinariaRange(arr, i / 2, std::min(i, n - 1), x);
 }
 
-// 4. Interpolación: O(log(log n))
 int busquedaInterpolacion(int arr[], int n, int x) {
     int low = 0, high = n - 1;
     while (low <= high && x >= arr[low] && x <= arr[high]) {

@@ -2,7 +2,7 @@ const contenedor = document.getElementById('contenedorArreglo');
 const estadoTexto = document.getElementById('estadoAccion');
 let arreglo = [55, 61, 70, 78, 85, 92, 100, 105, 112, 120, 134, 140]; // Inicial educativo
 let comparaciones = 0;
-const VELOCIDAD = 800; // Milisegundos
+const VELOCIDAD = 800; 
 
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
@@ -39,8 +39,6 @@ function actualizarDashboard(estado, indice, comp, algo) {
     document.getElementById('resAlgo').innerText = algo;
 }
 
-// === ALGORITMOS ANIMADOS ===
-
 async function lineal(obj) {
     for (let i = 0; i < arreglo.length; i++) {
         comparaciones++;
@@ -62,7 +60,6 @@ async function lineal(obj) {
 
 async function binaria(obj, start = 0, end = arreglo.length - 1, origen = 'Binaria') {
     let l = start, r = end;
-    // Difuminar lo que está fuera del rango inicial (útil para Exponencial)
     marcarDescartados(0, l - 1);
     marcarDescartados(r + 1, arreglo.length - 1);
 
@@ -166,8 +163,6 @@ async function interpolacion(obj) {
     }
     actualizarDashboard('No Encontrado', 'N/A', comparaciones, 'Interpolación');
 }
-
-// === EVENTOS ===
 document.getElementById('btnGenerar').addEventListener('click', () => {
     arreglo = Array.from({length: 15}, () => Math.floor(Math.random() * 200) + 1).sort((a,b) => a-b);
     renderizarArreglo();
@@ -191,6 +186,4 @@ document.getElementById('btnBuscar').addEventListener('click', async () => {
     
     document.getElementById('btnBuscar').disabled = false;
 });
-
-// Init
 renderizarArreglo();
