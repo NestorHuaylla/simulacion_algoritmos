@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Pro de Búsquedas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="panel controles">
+            <h2>Configuración de Búsqueda</h2>
+            <div class="inputs-group">
+                <div class="input-field">
+                    <label>Calificación Objetivo:</label>
+                    <input type="number" id="valorObjetivo" value="70">
+                </div>
+                <div class="input-field">
+                    <label>Tipo de Búsqueda:</label>
+                    <select id="tipoAlgoritmo">
+                        <option value="lineal">Búsqueda Lineal</option>
+                        <option value="binaria" selected>Búsqueda Binaria</option>
+                        <option value="exponencial">Búsqueda Exponencial</option>
+                        <option value="interpolacion">Búsqueda por Interpolación</option>
+                    </select>
+                </div>
+            </div>
+            <div class="botones-group">
+                <button id="btnGenerar" class="btn-secundario">Datos Aleatorios</button>
+                <button id="btnBuscar" class="btn-primario">Iniciar Simulación</button>
+            </div>
+        </div>
+
+        <div class="panel visualizacion">
+            <h3 id="estadoAccion">Sistema listo.</h3>
+            <div id="contenedorArreglo" class="arreglo-container">
+                </div>
+        </div>
+
+        <div class="panel resultados">
+            <h3>Dashboard de Resultados</h3>
+            <div class="metricas">
+                <div class="metrica"><span class="label">Estado:</span> <span id="resEstado">-</span></div>
+                <div class="metrica"><span class="label">Índice:</span> <span id="resIndice">-</span></div>
+                <div class="metrica"><span class="label">Comparaciones:</span> <span id="resComp">-</span></div>
+                <div class="metrica"><span class="label">Algoritmo:</span> <span id="resAlgo">-</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
